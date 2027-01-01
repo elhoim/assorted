@@ -262,6 +262,320 @@ on_error:
 	return( 0 );
 }
 
+/* The CRC-32 "check" input: "123456789"
+ */
+uint8_t assorted_test_crc32_check_data[ 9 ] = {
+	'1', '2', '3', '4', '5', '6', '7', '8', '9' };
+
+/* Data that ends with a zero byte
+ */
+uint8_t assorted_test_crc32_zero_terminated_data[ 9 ] = {
+	'1', '2', '3', '4', '5', '6', '7', '8', 0 };
+
+extern int assorted_crc32_table_computed;
+
+/* Tests the assorted_crc32_calculate functions with known values
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_crc32_calculate_known_values(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	uint32_t checksum_value  = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	/* Ensure that the table of a different polynomial is replaced
+	 */
+	assorted_crc32_initialize_table(
+	 0x82f63b78UL );
+
+	assorted_crc32_table_computed = 0;
+
+	result = assorted_crc32_calculate(
+	          &checksum_value,
+	          assorted_test_crc32_check_data,
+	          9,
+	          0,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum_value",
+	 checksum_value,
+	 (uint32_t) 0xcbf43926UL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_crc32_calculate(
+	          &checksum_value,
+	          assorted_test_crc32_check_data,
+	          9,
+	          0,
+	          1,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum_value",
+	 checksum_value,
+	 (uint32_t) 0x2dfd2d88UL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_crc32_calculate_modulo2(
+	          &checksum_value,
+	          assorted_test_crc32_zero_terminated_data,
+	          9,
+	          0,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum_value",
+	 checksum_value,
+	 (uint32_t) 0x94f1b12eUL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_crc32_validate function
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_crc32_validate(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	uint32_t pattern         = 0;
+	uint8_t bit_index        = 0;
+	int result               = 0;
+	int test_index           = 0;
+
+	/* Test regular cases
+	 */
+	for( test_index = 0;
+	     test_index < 32;
+	     test_index++ )
+	{
+		pattern = (uint32_t) 1UL << test_index;
+
+		result = assorted_crc32_validate(
+		          0x5a5a5a5aUL,
+		          0x5a5a5a5aUL ^ pattern,
+		          &bit_index,
+		          &error );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "bit_index",
+		 (int) bit_index,
+		 test_index );
+
+		ASSORTED_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	bit_index = 0x7f;
+
+	result = assorted_crc32_validate(
+	          0x5a5a5a5aUL,
+	          0x5a5a5a5aUL,
+	          &bit_index,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "bit_index",
+	 (int) bit_index,
+	 0x7f );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_crc32_validate(
+	          0,
+	          3,
+	          &bit_index,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = assorted_crc32_validate(
+	          0,
+	          1,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_crc32_locate_error_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_crc32_locate_error_offset(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = assorted_crc32_locate_error_offset(
+	          0,
+	          0,
+	          assorted_test_crc32_data,
+	          16,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_crc32_locate_error_offset(
+	          0x12345678UL,
+	          0x12345679UL,
+	          assorted_test_crc32_data,
+	          16,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = assorted_crc32_locate_error_offset(
+	          0,
+	          0,
+	          NULL,
+	          16,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_crc32_locate_error_offset(
+	          0,
+	          0,
+	          assorted_test_crc32_data,
+	          (size_t) SSIZE_MAX + 1,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -301,9 +615,17 @@ int main(
 	 "assorted_crc32_calculate",
 	 assorted_test_crc32_calculate );
 
-	/* TODO add tests for assorted_crc32_validate */
+	ASSORTED_TEST_RUN(
+	 "assorted_crc32_calculate",
+	 assorted_test_crc32_calculate_known_values );
 
-	/* TODO add tests for assorted_crc32_locate_error_offset */
+	ASSORTED_TEST_RUN(
+	 "assorted_crc32_validate",
+	 assorted_test_crc32_validate );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_crc32_locate_error_offset",
+	 assorted_test_crc32_locate_error_offset );
 
 #endif /* defined( __GNUC__ ) */
 

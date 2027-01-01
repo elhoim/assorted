@@ -7,7 +7,7 @@ EXIT_SUCCESS=0;
 EXIT_FAILURE=1;
 EXIT_IGNORE=77;
 
-TOOLS_TESTS="adler32 ascii7 bit_stream bzip crc32 crc64 deflate fletcher32 fletcher64 huffman_tree lzfu lzma xor32 xor64";
+TOOLS_TESTS="adler32 ascii7 bit_stream byte_size_string bzip crc32 crc64 decompression_handle deflate digest_hash export_handle fletcher32 fletcher64 huffman_tree lzfu lzma mssearch output process_status xor32 xor64";
 TOOLS_TESTS_WITH_INPUT="";
 OPTION_SETS=();
 

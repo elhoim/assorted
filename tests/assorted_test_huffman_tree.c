@@ -937,6 +937,453 @@ on_error:
 	return( 0 );
 }
 
+uint8_t assorted_test_huffman_tree_code_sizes[ 4 ] = {
+	2, 2, 2, 2 };
+
+uint8_t assorted_test_huffman_tree_empty_code_sizes[ 4 ] = {
+	0, 0, 0, 0 };
+
+uint8_t assorted_test_huffman_tree_large_code_sizes[ 4 ] = {
+	1, 3, 0, 0 };
+
+uint8_t assorted_test_huffman_tree_over_subscribed_code_sizes[ 4 ] = {
+	1, 1, 1, 0 };
+
+/* Tests the assorted_huffman_tree functions with invalid values
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_huffman_tree_build_invalid_code_sizes(
+     void )
+{
+	libcerror_error_t *error              = NULL;
+	assorted_huffman_tree_t *huffman_tree = NULL;
+	int result                            = 0;
+
+	/* Test error cases
+	 */
+	result = assorted_huffman_tree_initialize(
+	          &huffman_tree,
+	          -1,
+	          15,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "huffman_tree",
+	 huffman_tree );
+
+	result = assorted_huffman_tree_initialize(
+	          &huffman_tree,
+	          1025,
+	          15,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "huffman_tree",
+	 huffman_tree );
+
+	result = assorted_huffman_tree_initialize(
+	          &huffman_tree,
+	          16,
+	          33,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "huffman_tree",
+	 huffman_tree );
+
+	/* A tree without a maximum code size cannot be built
+	 */
+	result = assorted_huffman_tree_initialize(
+	          &huffman_tree,
+	          4,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_huffman_tree_build(
+	          huffman_tree,
+	          assorted_test_huffman_tree_code_sizes,
+	          4,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_huffman_tree_free(
+	          &huffman_tree,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_huffman_tree_initialize(
+	          &huffman_tree,
+	          4,
+	          2,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* All code sizes are 0, which is an empty tree
+	 */
+	result = assorted_huffman_tree_build(
+	          huffman_tree,
+	          assorted_test_huffman_tree_empty_code_sizes,
+	          4,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* A code size larger than the maximum and over-subscribed code sizes
+	 */
+	result = assorted_huffman_tree_build(
+	          huffman_tree,
+	          assorted_test_huffman_tree_large_code_sizes,
+	          4,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_huffman_tree_free(
+	          &huffman_tree,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_huffman_tree_initialize(
+	          &huffman_tree,
+	          4,
+	          1,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_huffman_tree_build(
+	          huffman_tree,
+	          assorted_test_huffman_tree_over_subscribed_code_sizes,
+	          4,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_huffman_tree_free(
+	          &huffman_tree,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( huffman_tree != NULL )
+	{
+		assorted_huffman_tree_free(
+		 &huffman_tree,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_ASSORTED_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+
+/* Tests the assorted_huffman_tree functions with failing memory functions
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_huffman_tree_memory_failures(
+     void )
+{
+	libcerror_error_t *error              = NULL;
+	assorted_huffman_tree_t *huffman_tree = NULL;
+	int result                            = 0;
+	int test_number                       = 0;
+
+	/* Test every malloc and memset of assorted_huffman_tree_initialize failing
+	 */
+	for( test_number = 0;
+	     test_number < 3;
+	     test_number++ )
+	{
+		assorted_test_malloc_attempts_before_fail = test_number;
+
+		result = assorted_huffman_tree_initialize(
+		          &huffman_tree,
+		          4,
+		          2,
+		          &error );
+
+		if( assorted_test_malloc_attempts_before_fail != -1 )
+		{
+			assorted_test_malloc_attempts_before_fail = -1;
+
+			if( huffman_tree != NULL )
+			{
+				assorted_huffman_tree_free(
+				 &huffman_tree,
+				 NULL );
+			}
+		}
+		else
+		{
+			ASSORTED_TEST_ASSERT_IS_NULL(
+			 "huffman_tree",
+			 huffman_tree );
+
+			ASSORTED_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < 3;
+	     test_number++ )
+	{
+		assorted_test_memset_attempts_before_fail = test_number;
+
+		result = assorted_huffman_tree_initialize(
+		          &huffman_tree,
+		          4,
+		          2,
+		          &error );
+
+		if( assorted_test_memset_attempts_before_fail != -1 )
+		{
+			assorted_test_memset_attempts_before_fail = -1;
+
+			if( huffman_tree != NULL )
+			{
+				assorted_huffman_tree_free(
+				 &huffman_tree,
+				 NULL );
+			}
+		}
+		else
+		{
+			ASSORTED_TEST_ASSERT_IS_NULL(
+			 "huffman_tree",
+			 huffman_tree );
+
+			ASSORTED_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	result = assorted_huffman_tree_initialize(
+	          &huffman_tree,
+	          4,
+	          2,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test assorted_huffman_tree_build with the allocation of the symbol offsets failing
+	 */
+	assorted_test_malloc_attempts_before_fail = 0;
+
+	result = assorted_huffman_tree_build(
+	          huffman_tree,
+	          assorted_test_huffman_tree_code_sizes,
+	          4,
+	          &error );
+
+	if( assorted_test_malloc_attempts_before_fail != -1 )
+	{
+		assorted_test_malloc_attempts_before_fail = -1;
+
+		libcerror_error_free(
+		 &error );
+	}
+	else
+	{
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	result = assorted_huffman_tree_free(
+	          &huffman_tree,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	assorted_test_malloc_attempts_before_fail = -1;
+	assorted_test_memset_attempts_before_fail = -1;
+
+	if( huffman_tree != NULL )
+	{
+		assorted_huffman_tree_free(
+		 &huffman_tree,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_ASSORTED_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -979,6 +1426,18 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_huffman_tree_get_symbol_from_bit_stream",
 	 assorted_test_huffman_tree_get_symbol_from_bit_stream );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_huffman_tree_build",
+	 assorted_test_huffman_tree_build_invalid_code_sizes );
+
+#if defined( HAVE_ASSORTED_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+
+	ASSORTED_TEST_RUN(
+	 "assorted_huffman_tree_memory_failures",
+	 assorted_test_huffman_tree_memory_failures );
+
+#endif /* defined( HAVE_ASSORTED_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
 #endif /* defined( __GNUC__ ) */
 

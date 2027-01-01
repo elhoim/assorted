@@ -240,6 +240,49 @@ on_error:
 	return( 0 );
 }
 
+extern uint64_t assorted_crc64_table1[ 256 ];
+
+void assorted_initialize_crc64_table(
+      uint64_t polynomial );
+
+/* Tests the assorted_initialize_crc64_table function with verbose output
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_crc64_initialize_table_verbose(
+     void )
+{
+	/* Test that the table is printed in verbose output
+	 */
+	libcnotify_verbose_set(
+	 1 );
+
+	assorted_initialize_crc64_table(
+	 0x9a6c9329ac4bc9b5ULL );
+
+	libcnotify_verbose_set(
+	 0 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT64(
+	 "assorted_crc64_table1[ 0 ]",
+	 assorted_crc64_table1[ 0 ],
+	 (uint64_t) 0 );
+
+	/* The entry of byte value 128 equals the polynomial
+	 */
+	ASSORTED_TEST_ASSERT_EQUAL_UINT64(
+	 "assorted_crc64_table1[ 128 ]",
+	 assorted_crc64_table1[ 128 ],
+	 (uint64_t) 0x9a6c9329ac4bc9b5ULL );
+
+	return( 1 );
+
+on_error:
+	libcnotify_verbose_set(
+	 0 );
+
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -276,6 +319,10 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_crc64_calculate_2",
 	 assorted_test_crc64_calculate_2 );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_initialize_crc64_table",
+	 assorted_test_crc64_initialize_table_verbose );
 
 #endif /* defined( __GNUC__ ) */
 

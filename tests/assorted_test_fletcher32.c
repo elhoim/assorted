@@ -142,6 +142,80 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the assorted_fletcher32_calculate function with a large buffer
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_fletcher32_calculate_large_buffer(
+     void )
+{
+	uint8_t buffer[ 1000 ];
+
+	libcerror_error_t *error = NULL;
+	size_t buffer_offset     = 0;
+	uint32_t checksum_value  = 0;
+	int result               = 0;
+
+	for( buffer_offset = 0;
+	     buffer_offset < 1000;
+	     buffer_offset++ )
+	{
+		buffer[ buffer_offset ] = (uint8_t) ( buffer_offset % 251 );
+	}
+	/* Test a buffer that is larger than a single reduction block of 360 bytes
+	 */
+	result = assorted_fletcher32_calculate(
+	          &checksum_value,
+	          buffer,
+	          1000,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum_value",
+	 checksum_value,
+	 (uint32_t) 0x3940e65bUL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = assorted_fletcher32_calculate(
+	          &checksum_value,
+	          buffer,
+	          (size_t) SSIZE_MAX + 1,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -172,6 +246,10 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_fletcher32_calculate",
 	 assorted_test_fletcher32_calculate );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_fletcher32_calculate",
+	 assorted_test_fletcher32_calculate_large_buffer );
 
 #endif /* defined( __GNUC__ ) */
 

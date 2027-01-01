@@ -656,6 +656,153 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the assorted_bit_stream_set_byte_stream_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bit_stream_set_byte_stream_offset(
+     void )
+{
+	libcerror_error_t *error          = NULL;
+	assorted_bit_stream_t *bit_stream = NULL;
+	uint32_t value_32bit              = 0;
+	int result                        = 0;
+
+	result = assorted_bit_stream_initialize(
+	          &bit_stream,
+	          assorted_test_bit_stream_data,
+	          16,
+	          0,
+	          ASSORTED_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Reading from offset 2 discards the buffered bits
+	 */
+	result = assorted_bit_stream_get_value(
+	          bit_stream,
+	          4,
+	          &value_32bit,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bit_stream_set_byte_stream_offset(
+	          bit_stream,
+	          2,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "bit_stream->byte_stream_offset",
+	 bit_stream->byte_stream_offset,
+	 (size_t) 2 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "bit_stream->bit_buffer_size",
+	 (int) bit_stream->bit_buffer_size,
+	 0 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bit_stream_get_value(
+	          bit_stream,
+	          8,
+	          &value_32bit,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "value_32bit",
+	 value_32bit,
+	 (uint32_t) assorted_test_bit_stream_data[ 2 ] );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = assorted_bit_stream_set_byte_stream_offset(
+	          NULL,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bit_stream_set_byte_stream_offset(
+	          bit_stream,
+	          (size_t) SSIZE_MAX + 1,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		assorted_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -694,6 +841,10 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_bit_stream_get_value",
 	 assorted_test_bit_stream_get_value );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_bit_stream_set_byte_stream_offset",
+	 assorted_test_bit_stream_set_byte_stream_offset );
 
 #endif /* defined( __GNUC__ ) */
 
