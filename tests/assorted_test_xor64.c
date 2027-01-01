@@ -240,6 +240,119 @@ on_error:
 	return( 0 );
 }
 
+/* Calculates the little-endian XOR-64 byte for byte, used as the reference
+ * Returns the checksum value
+ */
+uint64_t assorted_test_xor64_calculate_reference(
+          const uint8_t *buffer,
+          size_t size,
+          uint64_t initial_value )
+{
+	size_t buffer_offset = 0;
+
+	for( buffer_offset = 0;
+	     buffer_offset < size;
+	     buffer_offset++ )
+	{
+		initial_value ^= (uint64_t) buffer[ buffer_offset ] << ( 8 * ( buffer_offset % 8 ) );
+	}
+	return( initial_value );
+}
+
+/* Tests the assorted_xor64_calculate_checksum functions with different sizes
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_xor64_calculate_checksum_sizes(
+     void )
+{
+	uint64_t buffer_data[ 16 ];
+
+	libcerror_error_t *error = NULL;
+	uint8_t *buffer          = (uint8_t *) buffer_data;
+	uint64_t checksum_value  = 0;
+	size_t buffer_offset     = 0;
+	size_t size              = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	for( buffer_offset = 0;
+	     buffer_offset < 128;
+	     buffer_offset++ )
+	{
+		buffer[ buffer_offset ] = (uint8_t) ( ( buffer_offset * 37 ) + 11 );
+	}
+	/* Test the basic variant
+	 */
+	for( size = 0;
+	     size <= 8;
+	     size++ )
+	{
+		result = assorted_xor64_calculate_checksum_little_endian_basic(
+		          &checksum_value,
+		          buffer,
+		          size,
+		          0x01020304UL,
+		          &error );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		ASSORTED_TEST_ASSERT_EQUAL_UINT64(
+		 "checksum_value",
+		 checksum_value,
+		 assorted_test_xor64_calculate_reference(
+		  buffer,
+		  size,
+		  0x01020304UL ) );
+
+		ASSORTED_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	/* Test the cpu_aligned variant
+	 */
+	for( size = 0;
+	     size <= 4;
+	     size++ )
+	{
+		result = assorted_xor64_calculate_checksum_little_endian_cpu_aligned(
+		          &checksum_value,
+		          buffer,
+		          size,
+		          0x01020304UL,
+		          &error );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		ASSORTED_TEST_ASSERT_EQUAL_UINT64(
+		 "checksum_value",
+		 checksum_value,
+		 assorted_test_xor64_calculate_reference(
+		  buffer,
+		  size,
+		  0x01020304UL ) );
+
+		ASSORTED_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -274,6 +387,10 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_xor64_calculate_checksum_little_endian_cpu_aligned",
 	 assorted_test_xor64_calculate_checksum_little_endian_cpu_aligned );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_xor64_calculate_checksum",
+	 assorted_test_xor64_calculate_checksum_sizes );
 
 #endif /* defined( __GNUC__ ) */
 

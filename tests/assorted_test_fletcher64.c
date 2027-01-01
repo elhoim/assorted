@@ -142,6 +142,88 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the assorted_fletcher64_calculate function with known values
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_fletcher64_calculate_values(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	uint64_t checksum_value  = 0;
+	int result               = 0;
+
+	result = assorted_fletcher64_calculate(
+	          &checksum_value,
+	          (uint8_t *) "abcdefgh",
+	          8,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT64(
+	 "checksum_value",
+	 checksum_value,
+	 (uint64_t) 0x312e2b28cccac8c6ULL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = assorted_fletcher64_calculate(
+	          &checksum_value,
+	          (uint8_t *) "abcdefgh",
+	          (size_t) SSIZE_MAX + 1,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_fletcher64_calculate(
+	          &checksum_value,
+	          (uint8_t *) "abcdefgh",
+	          7,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -172,6 +254,10 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_fletcher64_calculate",
 	 assorted_test_fletcher64_calculate );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_fletcher64_calculate",
+	 assorted_test_fletcher64_calculate_values );
 
 #endif /* defined( __GNUC__ ) */
 

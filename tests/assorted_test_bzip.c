@@ -31,6 +31,7 @@
 #include "assorted_test_libcerror.h"
 #include "assorted_test_libcnotify.h"
 #include "assorted_test_macros.h"
+#include "assorted_test_memory.h"
 #include "assorted_test_unused.h"
 
 #include "../src/assorted_bit_stream.h"
@@ -2210,6 +2211,1431 @@ on_error:
 	return( 0 );
 }
 
+/* BZip2 compressed data of a text with runs of the same byte value
+ */
+uint8_t assorted_test_bzip_runs_compressed_data[ 83 ] = {
+	0x42, 0x5a, 0x68, 0x31, 0x31, 0x41, 0x59, 0x26, 0x53, 0x59, 0xe9, 0xef, 0x32, 0x07, 0x00, 0x00,
+	0x12, 0x59, 0x80, 0xf1, 0x00, 0x40, 0x00, 0x10, 0x10, 0x36, 0x20, 0x4c, 0x10, 0x00, 0x00, 0xa0,
+	0x00, 0x48, 0x2a, 0x93, 0x53, 0x43, 0x46, 0x87, 0xa4, 0x0a, 0xaa, 0x69, 0x80, 0x8c, 0x0b, 0x29,
+	0x29, 0x63, 0x11, 0x47, 0x44, 0xfc, 0x5e, 0x17, 0x2c, 0xd7, 0xa6, 0x7c, 0x88, 0xdc, 0xc9, 0x45,
+	0x1a, 0x2e, 0x50, 0x9b, 0x84, 0x0f, 0xa3, 0xc7, 0x45, 0xdc, 0x91, 0x4e, 0x14, 0x24, 0x3a, 0x7b,
+	0xcc, 0x81, 0xc0 };
+
+/* The uncompressed data of assorted_test_bzip_runs_compressed_data
+ */
+uint8_t assorted_test_bzip_runs_uncompressed_data[ 96 ] = {
+	0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x62, 0x7a, 0x69, 0x70, 0x32, 0x20,
+	0x74, 0x65, 0x73, 0x74, 0x20, 0x64, 0x61, 0x74, 0x61, 0x3a, 0x20, 0x62, 0x7a, 0x69, 0x70, 0x32,
+	0x20, 0x74, 0x65, 0x73, 0x74, 0x20, 0x64, 0x61, 0x74, 0x61, 0x3a, 0x20, 0x62, 0x7a, 0x69, 0x70,
+	0x32, 0x20, 0x74, 0x65, 0x73, 0x74, 0x20, 0x64, 0x61, 0x74, 0x61, 0x3a, 0x20, 0x62, 0x7a, 0x69,
+	0x70, 0x32, 0x20, 0x74, 0x65, 0x73, 0x74, 0x20, 0x64, 0x61, 0x74, 0x61, 0x3a, 0x20, 0x7a, 0x7a,
+	0x7a, 0x7a, 0x7a, 0x00, 0x01, 0x02, 0xff, 0x7a, 0x7a, 0x7a, 0x7a, 0x7a, 0x00, 0x01, 0x02, 0xff };
+
+extern int assorted_bzip_crc32_table_computed;
+
+/* Tests that the assorted_bzip_decompress function returns a specific error
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_decompress_invalid_data(
+     const uint8_t *compressed_data,
+     size_t compressed_data_size,
+     size_t initial_data_size,
+     int error_domain,
+     int error_code )
+{
+	uint8_t uncompressed_data[ 128 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t uncompressed_data_size = initial_data_size;
+	int result                    = 0;
+
+	result = assorted_bzip_decompress(
+	          compressed_data,
+	          compressed_data_size,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          error_domain,
+	          error_code );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 initial_data_size );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_bzip_decompress function with a single byte of the data with runs changed
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_decompress_changed_data(
+     size_t data_offset,
+     uint8_t value,
+     int error_domain,
+     int error_code )
+{
+	uint8_t compressed_data[ 83 ];
+
+	if( memory_copy(
+	     compressed_data,
+	     assorted_test_bzip_runs_compressed_data,
+	     83 ) == NULL )
+	{
+		return( 0 );
+	}
+	compressed_data[ data_offset ] = value;
+
+	return( assorted_test_bzip_decompress_invalid_data(
+	         compressed_data,
+	         83,
+	         128,
+	         error_domain,
+	         error_code ) );
+}
+
+/* Tests the assorted_bzip_decompress function with runs and invalid data
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_decompress_runs_and_invalid_data(
+     void )
+{
+	uint8_t uncompressed_data[ 128 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t compressed_data_size   = 0;
+	size_t uncompressed_data_size = 128;
+	int result                    = 0;
+
+	result = assorted_bzip_decompress(
+	          assorted_test_bzip_runs_compressed_data,
+	          83,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 96 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          assorted_test_bzip_runs_uncompressed_data,
+	          96 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test error cases
+	 */
+	/* An invalid stream header signature
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          0,
+	          0x41,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* An invalid stream header format
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          2,
+	          0x78,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* An invalid compression level
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          3,
+	          0x30,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* An invalid block signature
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          4,
+	          0x39,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A randomized block, which is not supported
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          14,
+	          0x80,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* An origin pointer that exceeds the block data
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          14,
+	          0x7f,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A selector that refers to a tree that does not exist
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          33,
+	          0x58,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A code size of 0
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          34,
+	          0x0a,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A code size that exceeds the maximum
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          33,
+	          0x4b,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* An invalid stream footer signature
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          72,
+	          0x47,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A stream checksum that does not match
+	 */
+	result = assorted_test_bzip_decompress_changed_data(
+	          78,
+	          0x32,
+	          LIBCERROR_ERROR_DOMAIN_INPUT,
+	          LIBCERROR_INPUT_ERROR_CHECKSUM_MISMATCH );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The uncompressed data is too small for a literal or a run
+	 */
+	result = assorted_test_bzip_decompress_invalid_data(
+	          assorted_test_bzip_runs_compressed_data,
+	          83,
+	          3,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_test_bzip_decompress_invalid_data(
+	          assorted_test_bzip_runs_compressed_data,
+	          83,
+	          5,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_test_bzip_decompress_invalid_data(
+	          assorted_test_bzip_runs_compressed_data,
+	          83,
+	          95,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Every cut off version of the stream is rejected
+	 */
+	for( compressed_data_size = 1;
+	     compressed_data_size < 83;
+	     compressed_data_size++ )
+	{
+		uncompressed_data_size = 128;
+
+		result = assorted_bzip_decompress(
+		          assorted_test_bzip_runs_compressed_data,
+		          compressed_data_size,
+		          uncompressed_data,
+		          &uncompressed_data_size,
+		          &error );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_ASSORTED_TEST_MEMORY )
+
+/* Tests the assorted_bzip_decompress function with every call of a memory function failing
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_decompress_memory_failure(
+     int *attempts_before_fail,
+     int error_code )
+{
+	uint8_t uncompressed_data[ 128 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t uncompressed_data_size = 0;
+	int result                    = 0;
+	int test_number               = 0;
+
+	for( test_number = 0;
+	     test_number < 64;
+	     test_number++ )
+	{
+		uncompressed_data_size = 128;
+
+		*attempts_before_fail = test_number;
+
+		result = assorted_bzip_decompress(
+		          assorted_test_bzip_runs_compressed_data,
+		          83,
+		          uncompressed_data,
+		          &uncompressed_data_size,
+		          &error );
+
+		if( *attempts_before_fail != -1 )
+		{
+			/* Fewer calls than test_number were made
+			 */
+			*attempts_before_fail = -1;
+
+			ASSORTED_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			ASSORTED_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			break;
+		}
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "error",
+		 libcerror_error_matches(
+		  error,
+		  LIBCERROR_ERROR_DOMAIN_MEMORY,
+		  error_code ),
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	*attempts_before_fail = -1;
+
+	return( 0 );
+}
+
+/* Tests the assorted_bzip_decompress function with failing memory functions
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_decompress_memory_failures(
+     void )
+{
+	if( assorted_test_bzip_decompress_memory_failure(
+	     &assorted_test_malloc_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_INSUFFICIENT ) != 1 )
+	{
+		return( 0 );
+	}
+#if defined( OPTIMIZATION_DISABLED )
+	if( assorted_test_bzip_decompress_memory_failure(
+	     &assorted_test_memset_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_SET_FAILED ) != 1 )
+	{
+		return( 0 );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+	return( 1 );
+}
+
+#endif /* defined( HAVE_ASSORTED_TEST_MEMORY ) */
+
+/* Tests the argument checks of the assorted_bzip functions
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_invalid_arguments(
+     void )
+{
+	uint8_t block_data[ 4 ] = { 'a', 'a', 'a', 'a' };
+	uint8_t selectors[ 4 ]  = { 0, 0, 0, 0 };
+	uint8_t symbol_stack[ 256 ];
+	uint8_t uncompressed_data[ 16 ];
+	size_t permutations[ 4 ];
+	assorted_huffman_tree_t *huffman_trees[ 7 ] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+
+	assorted_bit_stream_t *bit_stream = NULL;
+	libcerror_error_t *error          = NULL;
+	size_t block_data_size            = 4;
+	size_t uncompressed_data_offset   = 0;
+	uint32_t checksum                 = 0;
+	uint32_t origin_pointer           = 0;
+	uint16_t number_of_symbols        = 0;
+	int result                        = 0;
+
+	result = assorted_bit_stream_initialize(
+	          &bit_stream,
+	          assorted_test_bzip_runs_compressed_data,
+	          83,
+	          4,
+	          ASSORTED_BIT_STREAM_STORAGE_TYPE_BYTE_FRONT_TO_BACK,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test error cases
+	 */
+	result = assorted_bzip_reverse_burrows_wheeler_transform(
+	          NULL,
+	          4,
+	          permutations,
+	          0,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_reverse_burrows_wheeler_transform(
+	          block_data,
+	          (size_t) SSIZE_MAX + 1,
+	          permutations,
+	          0,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_reverse_burrows_wheeler_transform(
+	          block_data,
+	          4,
+	          NULL,
+	          0,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_reverse_burrows_wheeler_transform(
+	          block_data,
+	          4,
+	          permutations,
+	          0,
+	          NULL,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_reverse_burrows_wheeler_transform(
+	          block_data,
+	          4,
+	          permutations,
+	          0,
+	          uncompressed_data,
+	          (size_t) SSIZE_MAX + 1,
+	          &uncompressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_reverse_burrows_wheeler_transform(
+	          block_data,
+	          4,
+	          permutations,
+	          0,
+	          uncompressed_data,
+	          16,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	uncompressed_data_offset = (size_t) SSIZE_MAX + 1;
+
+	result = assorted_bzip_reverse_burrows_wheeler_transform(
+	          block_data,
+	          4,
+	          permutations,
+	          0,
+	          uncompressed_data,
+	          16,
+	          &uncompressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_signature(
+	          bit_stream,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_block_header(
+	          bit_stream,
+	          0x314159265359UL,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_block_header(
+	          bit_stream,
+	          0,
+	          &origin_pointer,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_symbol_stack(
+	          bit_stream,
+	          NULL,
+	          &number_of_symbols,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_symbol_stack(
+	          bit_stream,
+	          symbol_stack,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_selectors(
+	          bit_stream,
+	          NULL,
+	          2,
+	          2,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_huffman_trees(
+	          bit_stream,
+	          NULL,
+	          2,
+	          19,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_block_data(
+	          bit_stream,
+	          NULL,
+	          2,
+	          selectors,
+	          2,
+	          symbol_stack,
+	          19,
+	          block_data,
+	          &block_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_block_data(
+	          bit_stream,
+	          huffman_trees,
+	          2,
+	          selectors,
+	          2,
+	          NULL,
+	          19,
+	          block_data,
+	          &block_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_block_data(
+	          bit_stream,
+	          huffman_trees,
+	          2,
+	          selectors,
+	          2,
+	          symbol_stack,
+	          19,
+	          NULL,
+	          &block_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_block_data(
+	          bit_stream,
+	          huffman_trees,
+	          2,
+	          selectors,
+	          2,
+	          symbol_stack,
+	          19,
+	          block_data,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	block_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = assorted_bzip_read_block_data(
+	          bit_stream,
+	          huffman_trees,
+	          2,
+	          selectors,
+	          2,
+	          symbol_stack,
+	          19,
+	          block_data,
+	          &block_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_stream_footer(
+	          bit_stream,
+	          0x177245385090UL,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bzip_read_stream_footer(
+	          bit_stream,
+	          0,
+	          &checksum,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		assorted_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests that the assorted_bzip_read_block_data function returns a specific error
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_read_block_data_invalid(
+     uint8_t first_selector,
+     uint8_t second_selector,
+     uint16_t number_of_selectors,
+     uint16_t maximum_number_of_symbols,
+     size_t block_data_size,
+     int error_domain,
+     int error_code )
+{
+	uint8_t block_data[ 128 ];
+	uint8_t selectors[ ( 1 << 15 ) + 1 ];
+	uint8_t symbol_stack[ 256 ];
+
+	assorted_huffman_tree_t *huffman_trees[ 7 ] = { NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+
+	assorted_bit_stream_t *bit_stream = NULL;
+	libcerror_error_t *error          = NULL;
+	uint64_t signature                = 0;
+	uint32_t origin_pointer           = 0;
+	uint32_t value_32bit              = 0;
+	uint16_t number_of_symbols        = 0;
+	int result                        = 0;
+	int tree_index                    = 0;
+
+	result = assorted_bit_stream_initialize(
+	          &bit_stream,
+	          assorted_test_bzip_runs_compressed_data,
+	          83,
+	          4,
+	          ASSORTED_BIT_STREAM_STORAGE_TYPE_BYTE_FRONT_TO_BACK,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_bzip_read_signature(
+	          bit_stream,
+	          &signature,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bzip_read_block_header(
+	          bit_stream,
+	          signature,
+	          &origin_pointer,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bzip_read_symbol_stack(
+	          bit_stream,
+	          symbol_stack,
+	          &number_of_symbols,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bit_stream_get_value(
+	          bit_stream,
+	          18,
+	          &value_32bit,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bzip_read_selectors(
+	          bit_stream,
+	          selectors,
+	          2,
+	          2,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bzip_read_huffman_trees(
+	          bit_stream,
+	          huffman_trees,
+	          2,
+	          number_of_symbols,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	selectors[ 0 ] = first_selector;
+	selectors[ 1 ] = second_selector;
+
+	result = assorted_bzip_read_block_data(
+	          bit_stream,
+	          huffman_trees,
+	          2,
+	          selectors,
+	          number_of_selectors,
+	          symbol_stack,
+	          maximum_number_of_symbols,
+	          block_data,
+	          &block_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          error_domain,
+	          error_code );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+	for( tree_index = 0;
+	     tree_index < 2;
+	     tree_index++ )
+	{
+		result = assorted_huffman_tree_free(
+		          &( huffman_trees[ tree_index ] ),
+		          &error );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		ASSORTED_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	result = assorted_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	for( tree_index = 0;
+	     tree_index < 2;
+	     tree_index++ )
+	{
+		if( huffman_trees[ tree_index ] != NULL )
+		{
+			assorted_huffman_tree_free(
+			 &( huffman_trees[ tree_index ] ),
+			 NULL );
+		}
+	}
+	if( bit_stream != NULL )
+	{
+		assorted_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_bzip_read_block_data function with invalid values
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_read_block_data_invalid_values(
+     void )
+{
+	int result = 0;
+
+	/* Test error cases
+	 */
+	/* A run and a literal that do not fit in the block data
+	 */
+	result = assorted_test_bzip_read_block_data_invalid(
+	          0,
+	          1,
+	          2,
+	          19,
+	          1,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_test_bzip_read_block_data_invalid(
+	          0,
+	          1,
+	          2,
+	          19,
+	          8,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A symbol larger than the end-of-block symbol
+	 */
+	result = assorted_test_bzip_read_block_data_invalid(
+	          0,
+	          1,
+	          2,
+	          2,
+	          128,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Too few selectors
+	 */
+	result = assorted_test_bzip_read_block_data_invalid(
+	          0,
+	          1,
+	          0,
+	          19,
+	          128,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A selector that refers to a tree that does not exist
+	 */
+	result = assorted_test_bzip_read_block_data_invalid(
+	          0,
+	          3,
+	          2,
+	          19,
+	          128,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_test_bzip_read_block_data_invalid(
+	          3,
+	          1,
+	          2,
+	          19,
+	          128,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
+/* Tests the assorted_bzip_calculate_crc32 function before the table was computed
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_calculate_crc32_without_table(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	uint32_t checksum        = 0;
+	int result               = 0;
+
+	assorted_bzip_crc32_table_computed = 0;
+
+	result = assorted_bzip_calculate_crc32(
+	          &checksum,
+	          (uint8_t *) "123456789",
+	          9,
+	          0,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum",
+	 checksum,
+	 (uint32_t) 0xfc891918UL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* A stream header that starts at offset 2
+ */
+uint8_t assorted_test_bzip_offset_stream_header_data[ 6 ] = {
+	0x00, 0x00, 'B', 'Z', 'h', '9' };
+
+/* Tests the assorted_bzip_read_stream_header function with an offset near the end of the data
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_bzip_read_stream_header_offset(
+     void )
+{
+	libcerror_error_t *error      = NULL;
+	size_t compressed_data_offset = 0;
+	uint8_t compression_level     = 0;
+	int result                    = 0;
+
+	/* Test error cases, the header exceeds the size of the data
+	 */
+	compressed_data_offset = 2;
+
+	result = assorted_bzip_read_stream_header(
+	          assorted_test_bzip_offset_stream_header_data,
+	          4,
+	          &compressed_data_offset,
+	          &compression_level,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "compressed_data_offset",
+	 compressed_data_offset,
+	 (size_t) 2 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -2240,6 +3666,10 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_bzip_initialize_crc32_table",
 	 assorted_test_bzip_initialize_crc32_table );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_bzip_read_stream_header",
+	 assorted_test_bzip_read_stream_header_offset );
 
 	ASSORTED_TEST_RUN(
 	 "assorted_bzip_calculate_crc32",
@@ -2288,6 +3718,30 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_bzip_decompress",
 	 assorted_test_bzip_decompress );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_bzip_decompress",
+	 assorted_test_bzip_decompress_runs_and_invalid_data );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_bzip_invalid_arguments",
+	 assorted_test_bzip_invalid_arguments );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_bzip_read_block_data",
+	 assorted_test_bzip_read_block_data_invalid_values );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_bzip_calculate_crc32",
+	 assorted_test_bzip_calculate_crc32_without_table );
+
+#if defined( HAVE_ASSORTED_TEST_MEMORY )
+
+	ASSORTED_TEST_RUN(
+	 "assorted_bzip_decompress_memory_failures",
+	 assorted_test_bzip_decompress_memory_failures );
+
+#endif /* defined( HAVE_ASSORTED_TEST_MEMORY ) */
 
 #endif /* defined( __GNUC__ ) */
 

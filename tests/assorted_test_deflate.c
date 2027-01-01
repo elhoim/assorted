@@ -31,6 +31,7 @@
 #include "assorted_test_libcerror.h"
 #include "assorted_test_libcnotify.h"
 #include "assorted_test_macros.h"
+#include "assorted_test_memory.h"
 #include "assorted_test_unused.h"
 
 #include "../src/assorted_bit_stream.h"
@@ -846,6 +847,9 @@ int assorted_test_deflate_build_dynamic_huffman_trees(
 		if( assorted_test_memset_attempts_before_fail != -1 )
 		{
 			assorted_test_memset_attempts_before_fail = -1;
+
+			libcerror_error_free(
+			 &error );
 		}
 		else
 		{
@@ -1067,6 +1071,9 @@ int assorted_test_deflate_build_fixed_huffman_trees(
 		if( assorted_test_memset_attempts_before_fail != -1 )
 		{
 			assorted_test_memset_attempts_before_fail = -1;
+
+			libcerror_error_free(
+			 &error );
 		}
 		else
 		{
@@ -2351,6 +2358,2010 @@ on_error:
 	return( 0 );
 }
 
+/* A fixed Huffman block with "abc", 2 matches and "d"
+ */
+uint8_t assorted_test_deflate_fixed_block_data[ 9 ] = {
+	0x4b, 0x4c, 0x4a, 0x06, 0x22, 0x64, 0x32, 0x05, 0x00 };
+
+/* A dynamic Huffman block with "ab" and a match, whose code sizes use the repeat codes 16 and 18
+ */
+uint8_t assorted_test_deflate_dynamic_block_data[ 17 ] = {
+	0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0xb0, 0x5b, 0xa5, 0xff, 0x8f, 0x90, 0x54, 0x70,
+	0x03 };
+
+/* An uncompressed block with "wxyz"
+ */
+uint8_t assorted_test_deflate_stored_block_data[ 9 ] = {
+	0x01, 0x04, 0x00, 0xfb, 0xff, 0x77, 0x78, 0x79, 0x7a };
+
+/* A zlib stream with a preset dictionary identifier
+ */
+uint8_t assorted_test_deflate_zlib_dictionary_data[ 27 ] = {
+	0x78, 0x3f, 0x00, 0x00, 0x00, 0x01, 0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0xb0, 0x5b,
+	0xa5, 0xff, 0x8f, 0x90, 0x54, 0x70, 0x03, 0x05, 0xba, 0x01, 0xe8 };
+
+/* A number of literal codes of 287
+ */
+uint8_t assorted_test_deflate_literal_codes_data[ 14 ] = {
+	0xf5, 0xc0, 0x81, 0x00, 0x00, 0x00, 0x00, 0x00, 0x90, 0x56, 0xff, 0x13, 0x4e, 0x08 };
+
+/* A number of distance codes of 31
+ */
+uint8_t assorted_test_deflate_distance_codes_data[ 9 ] = {
+	0x0d, 0xde, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0x30 };
+
+/* Over-subscribed code sizes of the code size codes
+ */
+uint8_t assorted_test_deflate_pre_codes_data[ 10 ] = {
+	0x0d, 0xe3, 0x93, 0x24, 0x49, 0x92, 0x24, 0x49, 0x92, 0x00 };
+
+/* A repeat of the previous code size as the first code size
+ */
+uint8_t assorted_test_deflate_first_repeat_data[ 10 ] = {
+	0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0xb0, 0x02 };
+
+/* A repeat that exceeds the number of code sizes
+ */
+uint8_t assorted_test_deflate_long_repeat_data[ 12 ] = {
+	0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0xb0, 0xff, 0xff, 0x07 };
+
+/* A code size of 0 for the end-of-block symbol
+ */
+uint8_t assorted_test_deflate_end_of_block_data[ 13 ] = {
+	0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0xb0, 0xff, 0xdf, 0x06, 0x00 };
+
+/* Over-subscribed literal code sizes
+ */
+uint8_t assorted_test_deflate_literals_tree_data[ 108 ] = {
+	0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0x30, 0x92, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0x92, 0x00 };
+
+/* Over-subscribed distance code sizes
+ */
+uint8_t assorted_test_deflate_distances_tree_data[ 108 ] = {
+	0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x48, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x89, 0x24, 0x01 };
+
+/* A block of the reserved type
+ */
+uint8_t assorted_test_deflate_reserved_block_data[ 2 ] = {
+	0x07, 0x00 };
+
+/* An uncompressed block size that does not match its copy
+ */
+uint8_t assorted_test_deflate_block_size_data[ 9 ] = {
+	0x01, 0x04, 0x00, 0x00, 0x00, 0x77, 0x78, 0x79, 0x7a };
+
+/* A repeat of zero code sizes without its number of times
+ */
+uint8_t assorted_test_deflate_cut_zero_repeat_data[ 10 ] = {
+	0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0x30, 0x60 };
+
+/* A compression method other than deflate
+ */
+uint8_t assorted_test_deflate_zlib_method_data[ 23 ] = {
+	0x77, 0x09, 0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0xb0, 0x5b, 0xa5, 0xff, 0x8f, 0x90,
+	0x54, 0x70, 0x03, 0x05, 0xba, 0x01, 0xe8 };
+
+/* A window size larger than 32768
+ */
+uint8_t assorted_test_deflate_zlib_window_size_data[ 23 ] = {
+	0x88, 0x1c, 0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0xb0, 0x5b, 0xa5, 0xff, 0x8f, 0x90,
+	0x54, 0x70, 0x03, 0x05, 0xba, 0x01, 0xe8 };
+
+/* A checksum that does not match the data
+ */
+uint8_t assorted_test_deflate_zlib_checksum_data[ 23 ] = {
+	0x78, 0x01, 0x0d, 0xc3, 0xb7, 0x6d, 0x00, 0x00, 0x00, 0xc3, 0xb0, 0x5b, 0xa5, 0xff, 0x8f, 0x90,
+	0x54, 0x70, 0x03, 0x00, 0x00, 0x00, 0x01 };
+
+/* A block of the reserved type
+ */
+uint8_t assorted_test_deflate_zlib_reserved_block_data[ 8 ] = {
+	0x78, 0x01, 0x07, 0x00, 0x00, 0x00, 0x00, 0x01 };
+
+/* An invalid uncompressed block
+ */
+uint8_t assorted_test_deflate_zlib_block_data[ 15 ] = {
+	0x78, 0x01, 0x01, 0x04, 0x00, 0x00, 0x00, 0x77, 0x78, 0x79, 0x7a, 0x00, 0x00, 0x00, 0x01 };
+
+/* A preset dictionary identifier that is cut off
+ */
+uint8_t assorted_test_deflate_zlib_missing_dictionary_data[ 4 ] = {
+	0x78, 0x20, 0x00, 0x00 };
+
+/* A header without compressed data
+ */
+uint8_t assorted_test_deflate_zlib_missing_block_data[ 2 ] = {
+	0x78, 0x01 };
+
+/* A zlib stream with a fixed Huffman block
+ */
+uint8_t assorted_test_deflate_zlib_fixed_block_data[ 15 ] = {
+	0x78, 0x01, 0x4b, 0x4c, 0x4a, 0x06, 0x22, 0x64, 0x32, 0x05, 0x00, 0x48, 0xc5, 0x07, 0x49 };
+
+/* A distance that exceeds the uncompressed data
+ */
+uint8_t assorted_test_deflate_distance_data[ 4 ] = {
+	0x4b, 0x04, 0x42, 0x00 };
+
+/* The invalid literal symbol 286
+ */
+uint8_t assorted_test_deflate_literal_symbol_data[ 3 ] = {
+	0x1b, 0x03, 0x00 };
+
+/* A match without the extra bits of its length
+ */
+uint8_t assorted_test_deflate_cut_length_data[ 3 ] = {
+	0x9b, 0x30, 0x08 };
+
+/* A match without the extra bits of its distance
+ */
+uint8_t assorted_test_deflate_cut_distance_data[ 3 ] = {
+	0x1b, 0x04, 0x17 };
+
+/* A zlib data header
+ */
+uint8_t assorted_test_deflate_data_header[ 2 ] = {
+	0x78, 0xda };
+
+/* A zlib data header with a preset dictionary identifier
+ */
+uint8_t assorted_test_deflate_dictionary_data_header[ 6 ] = {
+	0x78, 0x20, 0x00, 0x00, 0x00, 0x01 };
+
+/* Tests the assorted_deflate_decompress functions with the different block types
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decompress_block_types(
+     void )
+{
+	uint8_t uncompressed_data[ 64 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t uncompressed_data_size = 0;
+	int result                    = 0;
+
+	uncompressed_data_size = 64;
+
+	result = assorted_deflate_decompress(
+	          assorted_test_deflate_dynamic_block_data,
+	          17,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "ababa",
+	          5 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* A zlib stream with a preset dictionary identifier
+	 */
+	uncompressed_data_size = 64;
+
+	result = assorted_deflate_decompress_zlib(
+	          assorted_test_deflate_zlib_dictionary_data,
+	          27,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 5 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "ababa",
+	          5 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests that a decompress function rejects invalid data
+ * The error is only compared if the error domain is not 0
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decompress_invalid_data(
+     int (*decompress)(
+            const uint8_t *compressed_data,
+            size_t compressed_data_size,
+            uint8_t *uncompressed_data,
+            size_t *uncompressed_data_size,
+            libcerror_error_t **error ),
+     const uint8_t *compressed_data,
+     size_t compressed_data_size,
+     size_t initial_data_size,
+     int error_domain,
+     int error_code )
+{
+	uint8_t uncompressed_data[ 64 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t uncompressed_data_size = initial_data_size;
+	int result                    = 0;
+
+	result = decompress(
+	          compressed_data,
+	          compressed_data_size,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	if( error_domain != 0 )
+	{
+		result = libcerror_error_matches(
+		          error,
+		          error_domain,
+		          error_code );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	libcerror_error_free(
+	 &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 initial_data_size );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_deflate_decompress function with invalid compressed data
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decompress_invalid_blocks(
+     void )
+{
+	uint8_t uncompressed_data[ 64 ];
+
+	assorted_bit_stream_t *bit_stream = NULL;
+	libcerror_error_t *error          = NULL;
+	size_t compressed_data_size       = 0;
+	int result                        = 0;
+
+	/* Test error cases
+	 */
+	/* A number of literal codes of 287
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_literal_codes_data,
+	          14,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A number of distance codes of 31
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_distance_codes_data,
+	          9,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Over-subscribed code sizes of the code size codes
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_pre_codes_data,
+	          10,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A repeat of the previous code size as the first code size
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_first_repeat_data,
+	          10,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A repeat that exceeds the number of code sizes
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_long_repeat_data,
+	          12,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A code size of 0 for the end-of-block symbol
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_end_of_block_data,
+	          13,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_MISSING );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Over-subscribed literal code sizes
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_literals_tree_data,
+	          108,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Over-subscribed distance code sizes
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_distances_tree_data,
+	          108,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A block of the reserved type
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_reserved_block_data,
+	          2,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* An uncompressed block size that does not match its copy
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_block_size_data,
+	          9,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_INPUT,
+	          LIBCERROR_INPUT_ERROR_VALUE_MISMATCH );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A repeat of zero code sizes without its number of times
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_cut_zero_repeat_data,
+	          10,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The uncompressed data is too small for a literal or a match
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_dynamic_block_data,
+	          17,
+	          1,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_dynamic_block_data,
+	          17,
+	          3,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The uncompressed data size exceeds the maximum
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_dynamic_block_data,
+	          17,
+	          (size_t) SSIZE_MAX + 1,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* There is no compressed data
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_dynamic_block_data,
+	          0,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Every cut off version of the single block streams is rejected
+	 */
+	for( compressed_data_size = 1;
+	     compressed_data_size < 17;
+	     compressed_data_size++ )
+	{
+		result = assorted_test_deflate_decompress_invalid_data(
+		          &assorted_deflate_decompress,
+		          assorted_test_deflate_dynamic_block_data,
+		          compressed_data_size,
+		          64,
+		          0,
+		          0 );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}	for( compressed_data_size = 1;
+	     compressed_data_size < 9;
+	     compressed_data_size++ )
+	{
+		result = assorted_test_deflate_decompress_invalid_data(
+		          &assorted_deflate_decompress,
+		          assorted_test_deflate_fixed_block_data,
+		          compressed_data_size,
+		          64,
+		          0,
+		          0 );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	for( compressed_data_size = 1;
+	     compressed_data_size < 9;
+	     compressed_data_size++ )
+	{
+		result = assorted_test_deflate_decompress_invalid_data(
+		          &assorted_deflate_decompress,
+		          assorted_test_deflate_stored_block_data,
+		          compressed_data_size,
+		          64,
+		          0,
+		          0 );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* An uncompressed block without an uncompressed data offset
+	 */
+	result = assorted_bit_stream_initialize(
+	          &bit_stream,
+	          assorted_test_deflate_stored_block_data,
+	          9,
+	          1,
+	          ASSORTED_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_deflate_read_block(
+	          bit_stream,
+	          ASSORTED_DEFLATE_BLOCK_TYPE_UNCOMPRESSED,
+	          NULL,
+	          NULL,
+	          uncompressed_data,
+	          64,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		assorted_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_deflate_decompress_zlib function with invalid compressed data
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decompress_zlib_invalid_data(
+     void )
+{
+	int result = 0;
+
+	/* Test error cases
+	 */
+	/* A compression method other than deflate
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_method_data,
+	          23,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A window size larger than 32768
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_window_size_data,
+	          23,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A checksum that does not match the data
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_checksum_data,
+	          23,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_INPUT,
+	          LIBCERROR_INPUT_ERROR_CHECKSUM_MISMATCH );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A block of the reserved type
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_reserved_block_data,
+	          8,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* An invalid uncompressed block
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_block_data,
+	          15,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_INPUT,
+	          LIBCERROR_INPUT_ERROR_VALUE_MISMATCH );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A preset dictionary identifier that is cut off
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_missing_dictionary_data,
+	          4,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A header without compressed data
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_missing_block_data,
+	          2,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The uncompressed data is too small
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_dictionary_data,
+	          27,
+	          2,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The uncompressed data size exceeds the maximum
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress_zlib,
+	          assorted_test_deflate_zlib_dictionary_data,
+	          27,
+	          (size_t) SSIZE_MAX + 1,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
+/* Tests that the assorted_deflate_decode_huffman function returns a specific error
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decode_huffman_invalid_data(
+     assorted_huffman_tree_t *literals_huffman_tree,
+     assorted_huffman_tree_t *distances_huffman_tree,
+     const uint8_t *compressed_data,
+     size_t compressed_data_size,
+     size_t uncompressed_data_size,
+     int error_domain,
+     int error_code )
+{
+	uint8_t uncompressed_data[ 64 ];
+
+	assorted_bit_stream_t *bit_stream = NULL;
+	libcerror_error_t *error          = NULL;
+	size_t uncompressed_data_offset   = 0;
+	uint32_t value_32bit              = 0;
+	int result                        = 0;
+
+	result = assorted_bit_stream_initialize(
+	          &bit_stream,
+	          compressed_data,
+	          compressed_data_size,
+	          0,
+	          ASSORTED_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Skip the block header
+	 */
+	result = assorted_bit_stream_get_value(
+	          bit_stream,
+	          3,
+	          &value_32bit,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_deflate_decode_huffman(
+	          bit_stream,
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          uncompressed_data,
+	          uncompressed_data_size,
+	          &uncompressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          error_domain,
+	          error_code );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bit_stream != NULL )
+	{
+		assorted_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_deflate_decode_huffman function with the fixed Huffman trees
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decode_huffman_fixed_block(
+     void )
+{
+	uint8_t uncompressed_data[ 64 ];
+
+	libcerror_error_t *error                        = NULL;
+	assorted_bit_stream_t *bit_stream               = NULL;
+	assorted_huffman_tree_t *distances_huffman_tree = NULL;
+	assorted_huffman_tree_t *literals_huffman_tree  = NULL;
+	size_t compressed_data_size                     = 0;
+	size_t uncompressed_data_offset                 = 0;
+	uint32_t value_32bit                            = 0;
+	int result                                      = 0;
+
+	result = assorted_huffman_tree_initialize(
+	          &literals_huffman_tree,
+	          288,
+	          15,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_huffman_tree_initialize(
+	          &distances_huffman_tree,
+	          30,
+	          15,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_deflate_build_fixed_huffman_trees(
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bit_stream_initialize(
+	          &bit_stream,
+	          assorted_test_deflate_fixed_block_data,
+	          9,
+	          0,
+	          ASSORTED_BIT_STREAM_STORAGE_TYPE_BYTE_BACK_TO_FRONT,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_bit_stream_get_value(
+	          bit_stream,
+	          3,
+	          &value_32bit,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_deflate_decode_huffman(
+	          bit_stream,
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          uncompressed_data,
+	          64,
+	          &uncompressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_offset",
+	 uncompressed_data_offset,
+	 (size_t) 19 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "abcabcabcabcabcabcd",
+	          19 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = assorted_bit_stream_free(
+	          &bit_stream,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	/* No room for a literal
+	 */
+	result = assorted_test_deflate_decode_huffman_invalid_data(
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          assorted_test_deflate_fixed_block_data,
+	          9,
+	          2,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* No room for a match
+	 */
+	result = assorted_test_deflate_decode_huffman_invalid_data(
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          assorted_test_deflate_fixed_block_data,
+	          9,
+	          4,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A distance that exceeds the uncompressed data
+	 */
+	result = assorted_test_deflate_decode_huffman_invalid_data(
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          assorted_test_deflate_distance_data,
+	          4,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The invalid literal symbol 286
+	 */
+	result = assorted_test_deflate_decode_huffman_invalid_data(
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          assorted_test_deflate_literal_symbol_data,
+	          3,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_GET_FAILED );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A match without the extra bits of its length
+	 */
+	result = assorted_test_deflate_decode_huffman_invalid_data(
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          assorted_test_deflate_cut_length_data,
+	          3,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* A match without the extra bits of its distance
+	 */
+	result = assorted_test_deflate_decode_huffman_invalid_data(
+	          literals_huffman_tree,
+	          distances_huffman_tree,
+	          assorted_test_deflate_cut_distance_data,
+	          3,
+	          64,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Every cut off version of the block is rejected
+	 */
+	for( compressed_data_size = 1;
+	     compressed_data_size < 9;
+	     compressed_data_size++ )
+	{
+		result = assorted_test_deflate_decode_huffman_invalid_data(
+		          literals_huffman_tree,
+		          distances_huffman_tree,
+		          assorted_test_deflate_fixed_block_data,
+		          compressed_data_size,
+		          64,
+		          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	result = assorted_huffman_tree_free(
+	          &literals_huffman_tree,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_huffman_tree_free(
+	          &distances_huffman_tree,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( literals_huffman_tree != NULL )
+	{
+		assorted_huffman_tree_free(
+		 &literals_huffman_tree,
+		 NULL );
+	}
+	if( distances_huffman_tree != NULL )
+	{
+		assorted_huffman_tree_free(
+		 &distances_huffman_tree,
+		 NULL );
+	}
+	if( bit_stream != NULL )
+	{
+		assorted_bit_stream_free(
+		 &bit_stream,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_deflate_read_data_header function
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_read_data_header_values(
+     void )
+{
+	libcerror_error_t *error      = NULL;
+	size_t compressed_data_offset = 0;
+	int result                    = 0;
+
+	result = assorted_deflate_read_data_header(
+	          assorted_test_deflate_dictionary_data_header,
+	          6,
+	          &compressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "compressed_data_offset",
+	 compressed_data_offset,
+	 (size_t) 6 );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	compressed_data_offset = 0;
+
+	result = assorted_deflate_read_data_header(
+	          NULL,
+	          2,
+	          &compressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_deflate_read_data_header(
+	          assorted_test_deflate_data_header,
+	          1,
+	          &compressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_deflate_read_data_header(
+	          assorted_test_deflate_data_header,
+	          (size_t) SSIZE_MAX + 1,
+	          &compressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_deflate_read_data_header(
+	          assorted_test_deflate_data_header,
+	          2,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_deflate_read_data_header(
+	          assorted_test_deflate_dictionary_data_header,
+	          3,
+	          &compressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	compressed_data_offset = 1;
+
+	result = assorted_deflate_read_data_header(
+	          assorted_test_deflate_data_header,
+	          2,
+	          &compressed_data_offset,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "compressed_data_offset",
+	 compressed_data_offset,
+	 (size_t) 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the assorted_deflate_compress function, which is not implemented
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_compress(
+     void )
+{
+	uint8_t uncompressed_data[ 64 ];
+
+	libcerror_error_t *error    = NULL;
+	size_t compressed_data_size = 0;
+	int result                  = 0;
+
+	/* Compression is not implemented
+	 */
+	compressed_data_size = 64;
+
+	result = assorted_deflate_compress(
+	          assorted_test_deflate_stored_block_data,
+	          9,
+	          1,
+	          uncompressed_data,
+	          &compressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_deflate_compress(
+	          NULL,
+	          9,
+	          1,
+	          uncompressed_data,
+	          &compressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_deflate_compress(
+	          assorted_test_deflate_stored_block_data,
+	          (size_t) SSIZE_MAX + 1,
+	          1,
+	          uncompressed_data,
+	          &compressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_deflate_compress(
+	          assorted_test_deflate_stored_block_data,
+	          9,
+	          1,
+	          NULL,
+	          &compressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = assorted_deflate_compress(
+	          assorted_test_deflate_stored_block_data,
+	          9,
+	          1,
+	          uncompressed_data,
+	          NULL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_SIZE(
+	 "compressed_data_size",
+	 compressed_data_size,
+	 (size_t) 64 );
+
+	compressed_data_size = (size_t) SSIZE_MAX + 1;
+
+	result = assorted_deflate_compress(
+	          assorted_test_deflate_stored_block_data,
+	          9,
+	          1,
+	          uncompressed_data,
+	          &compressed_data_size,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the modulus reductions of the assorted_deflate_calculate_adler32 function
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_calculate_adler32_reduction(
+     void )
+{
+	static uint8_t zero_data[ 5552 ];
+
+	libcerror_error_t *error = NULL;
+	uint32_t checksum_value  = 0;
+	int result               = 0;
+
+	result = assorted_deflate_calculate_adler32(
+	          &checksum_value,
+	          zero_data,
+	          1,
+	          0x0000fff2UL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum_value",
+	 checksum_value,
+	 (uint32_t) 0x00010001UL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_deflate_calculate_adler32(
+	          &checksum_value,
+	          zero_data,
+	          1,
+	          0xfff20000UL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum_value",
+	 checksum_value,
+	 (uint32_t) 0x00010000UL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_deflate_calculate_adler32(
+	          &checksum_value,
+	          zero_data,
+	          5552,
+	          0x0000fff2UL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum_value",
+	 checksum_value,
+	 (uint32_t) 0x15b00001UL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = assorted_deflate_calculate_adler32(
+	          &checksum_value,
+	          zero_data,
+	          5552,
+	          0xfff20000UL,
+	          &error );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_UINT32(
+	 "checksum_value",
+	 checksum_value,
+	 (uint32_t) 0x00010000UL );
+
+	ASSORTED_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#if defined( HAVE_ASSORTED_TEST_MEMORY )
+
+/* Tests a decompress function with every call of a memory function failing
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decompress_memory_failure(
+     int (*decompress)(
+            const uint8_t *compressed_data,
+            size_t compressed_data_size,
+            uint8_t *uncompressed_data,
+            size_t *uncompressed_data_size,
+            libcerror_error_t **error ),
+     const uint8_t *compressed_data,
+     size_t compressed_data_size,
+     int maximum_number_of_calls,
+     int *attempts_before_fail,
+     int error_code )
+{
+	uint8_t uncompressed_data[ 64 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t uncompressed_data_size = 0;
+	int result                    = 0;
+	int test_number               = 0;
+
+	for( test_number = 0;
+	     test_number < maximum_number_of_calls;
+	     test_number++ )
+	{
+		uncompressed_data_size = 64;
+
+		*attempts_before_fail = test_number;
+
+		result = decompress(
+		          compressed_data,
+		          compressed_data_size,
+		          uncompressed_data,
+		          &uncompressed_data_size,
+		          &error );
+
+		if( *attempts_before_fail != -1 )
+		{
+			/* Fewer calls than test_number were made
+			 */
+			*attempts_before_fail = -1;
+
+			/* The result without a failure is checked by other tests
+			 */
+			libcerror_error_free(
+			 &error );
+
+			break;
+		}
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		ASSORTED_TEST_ASSERT_EQUAL_INT(
+		 "error",
+		 libcerror_error_matches(
+		  error,
+		  LIBCERROR_ERROR_DOMAIN_MEMORY,
+		  error_code ),
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	*attempts_before_fail = -1;
+
+	return( 0 );
+}
+
+/* Tests the assorted_deflate_decompress functions with failing memory functions
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decompress_memory_failures(
+     void )
+{
+	/* With a fixed Huffman block only test the calls that create the bit stream and Huffman trees
+	 */
+	if( assorted_test_deflate_decompress_memory_failure(
+	     &assorted_deflate_decompress,
+	     assorted_test_deflate_dynamic_block_data,
+	     17,
+	     64,
+	     &assorted_test_malloc_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_INSUFFICIENT ) != 1 )
+	{
+		return( 0 );
+	}
+	if( assorted_test_deflate_decompress_memory_failure(
+	     &assorted_deflate_decompress_zlib,
+	     assorted_test_deflate_zlib_dictionary_data,
+	     27,
+	     64,
+	     &assorted_test_malloc_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_INSUFFICIENT ) != 1 )
+	{
+		return( 0 );
+	}
+	if( assorted_test_deflate_decompress_memory_failure(
+	     &assorted_deflate_decompress,
+	     assorted_test_deflate_fixed_block_data,
+	     9,
+	     9,
+	     &assorted_test_malloc_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_INSUFFICIENT ) != 1 )
+	{
+		return( 0 );
+	}
+	if( assorted_test_deflate_decompress_memory_failure(
+	     &assorted_deflate_decompress_zlib,
+	     assorted_test_deflate_zlib_fixed_block_data,
+	     15,
+	     9,
+	     &assorted_test_malloc_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_INSUFFICIENT ) != 1 )
+	{
+		return( 0 );
+	}
+#if defined( OPTIMIZATION_DISABLED )
+	if( assorted_test_deflate_decompress_memory_failure(
+	     &assorted_deflate_decompress,
+	     assorted_test_deflate_dynamic_block_data,
+	     17,
+	     64,
+	     &assorted_test_memset_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_SET_FAILED ) != 1 )
+	{
+		return( 0 );
+	}
+	if( assorted_test_deflate_decompress_memory_failure(
+	     &assorted_deflate_decompress_zlib,
+	     assorted_test_deflate_zlib_dictionary_data,
+	     27,
+	     64,
+	     &assorted_test_memset_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_SET_FAILED ) != 1 )
+	{
+		return( 0 );
+	}
+	if( assorted_test_deflate_decompress_memory_failure(
+	     &assorted_deflate_decompress,
+	     assorted_test_deflate_fixed_block_data,
+	     9,
+	     9,
+	     &assorted_test_memset_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_SET_FAILED ) != 1 )
+	{
+		return( 0 );
+	}
+	if( assorted_test_deflate_decompress_memory_failure(
+	     &assorted_deflate_decompress_zlib,
+	     assorted_test_deflate_zlib_fixed_block_data,
+	     15,
+	     9,
+	     &assorted_test_memset_attempts_before_fail,
+	     LIBCERROR_MEMORY_ERROR_SET_FAILED ) != 1 )
+	{
+		return( 0 );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+	return( 1 );
+}
+
+#endif /* defined( HAVE_ASSORTED_TEST_MEMORY ) */
+
+/* An uncompressed block of 5 bytes with 4 bytes of data, where the size is repeated as is
+ */
+uint8_t assorted_test_deflate_stored_size_data[ 9 ] = {
+	0x01, 0x05, 0x00, 0x05, 0x00, 0x77, 0x78, 0x79, 0x7a };
+
+/* An uncompressed block of 5 bytes with 4 bytes of data, with the one's complement of the size
+ */
+uint8_t assorted_test_deflate_stored_complement_size_data[ 9 ] = {
+	0x01, 0x05, 0x00, 0xfa, 0xff, 0x77, 0x78, 0x79, 0x7a };
+
+/* An uncompressed block of 4 bytes, where the size is repeated as is
+ */
+uint8_t assorted_test_deflate_stored_output_data[ 9 ] = {
+	0x01, 0x04, 0x00, 0x04, 0x00, 0x77, 0x78, 0x79, 0x7a };
+
+/* Tests the assorted_deflate_decompress function with invalid uncompressed blocks
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decompress_invalid_stored_blocks(
+     void )
+{
+	int result = 0;
+
+	/* Test error cases
+	 */
+	/* An uncompressed block of 5 bytes with 4 bytes of data
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_stored_size_data,
+	          9,
+	          64,
+	          0,
+	          0 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_stored_complement_size_data,
+	          9,
+	          64,
+	          0,
+	          0 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* The uncompressed data is too small for an uncompressed block of 4 bytes
+	 */
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_stored_output_data,
+	          9,
+	          3,
+	          0,
+	          0 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = assorted_test_deflate_decompress_invalid_data(
+	          &assorted_deflate_decompress,
+	          assorted_test_deflate_stored_block_data,
+	          9,
+	          3,
+	          0,
+	          0 );
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
+#if defined( HAVE_ASSORTED_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+
+/* Tests the assorted_deflate_decompress function with memcpy failing
+ * Returns 1 if successful or 0 if not
+ */
+int assorted_test_deflate_decompress_stored_block_memory_failures(
+     void )
+{
+	uint8_t uncompressed_data[ 64 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t uncompressed_data_size = 0;
+	int result                    = 0;
+
+	/* Test that a failing memcpy of the data of an uncompressed block is reported
+	 */
+	uncompressed_data_size = 64;
+
+	assorted_test_memcpy_attempts_before_fail = 0;
+
+	result = assorted_deflate_decompress(
+	          assorted_test_deflate_stored_output_data,
+	          9,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	assorted_test_memcpy_attempts_before_fail = -1;
+
+	ASSORTED_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	ASSORTED_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	assorted_test_memcpy_attempts_before_fail = -1;
+
+	return( 0 );
+}
+
+#endif /* defined( HAVE_ASSORTED_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+
 #endif /* defined( __GNUC__ ) */
 
 /* The main program
@@ -2394,7 +4405,9 @@ int main(
 	 "assorted_deflate_calculate_adler32",
 	 assorted_test_deflate_calculate_adler32 );
 
-/* TODO add tests for assorted_deflate_read_data_header */
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_read_data_header",
+	 assorted_test_deflate_read_data_header_values );
 
 	ASSORTED_TEST_RUN(
 	 "assorted_deflate_read_block_header",
@@ -2411,6 +4424,50 @@ int main(
 	ASSORTED_TEST_RUN(
 	 "assorted_deflate_decompress_zlib",
 	 assorted_test_deflate_decompress_zlib );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_decompress",
+	 assorted_test_deflate_decompress_block_types );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_decompress",
+	 assorted_test_deflate_decompress_invalid_blocks );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_decompress",
+	 assorted_test_deflate_decompress_invalid_stored_blocks );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_decompress_zlib",
+	 assorted_test_deflate_decompress_zlib_invalid_data );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_compress",
+	 assorted_test_deflate_compress );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_calculate_adler32",
+	 assorted_test_deflate_calculate_adler32_reduction );
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_decode_huffman",
+	 assorted_test_deflate_decode_huffman_fixed_block );
+
+#if defined( HAVE_ASSORTED_TEST_MEMORY )
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_decompress_memory_failures",
+	 assorted_test_deflate_decompress_memory_failures );
+
+#endif /* defined( HAVE_ASSORTED_TEST_MEMORY ) */
+
+#if defined( HAVE_ASSORTED_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+
+	ASSORTED_TEST_RUN(
+	 "assorted_deflate_decompress",
+	 assorted_test_deflate_decompress_stored_block_memory_failures );
+
+#endif /* defined( HAVE_ASSORTED_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
 #endif /* defined( __GNUC__ ) */
 
